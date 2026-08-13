@@ -1,0 +1,12 @@
+node_modules/
+release/
+src-tauri/target/
+src-tauri/target-*/
+src-tauri/binaries/
+target/
+target-*/
+data/
+*.log
+.env
+.DS_Store
+Thumbs.db

@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Image2 Studio</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">I2</div>
+          <div>
+            <strong>Image2 Studio</strong>
+            <span>本地生图工作台</span>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="主导航">
+          <button class="nav-item active" data-view="text" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="m8 16 3-3 2 2 3-4 4 5"/><circle cx="16.5" cy="8.5" r="1.5"/></svg>
+            <span>文生图</span>
+          </button>
+          <button class="nav-item" data-view="image" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="m8 16 3-3 2 2 3-4 4 5"/><path d="M16 8h.01"/><path d="M4 18 7 15"/></svg>
+            <span>图生图</span>
+          </button>
+          <button class="nav-item" data-view="history" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5"/><path d="M6.2 10A7 7 0 1 1 4 15"/></svg>
+            <span>历史记录</span>
+          </button>
+          <button class="nav-item" data-view="settings" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.4 1A7 7 0 0 0 15 6l-.4-2.6h-4L10.2 6a7 7 0 0 0-1.6 1.1l-2.4-1-2 3.4 2 1.5A7 7 0 0 0 6 12l-2 1.5 2 3.4 2.4-1A7 7 0 0 0 10 17l.4 2.6h4l.4-2.6a7 7 0 0 0 1.6-1.1l2.4 1 2-3.4-2-1.5a7 7 0 0 0 .2-1Z"/></svg>
+            <span>接口设置</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-status">
+          <span id="sidebarApiDot" class="status-dot"></span>
+          <span id="sidebarApiText">未配置接口</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h2 id="viewTitle">文生图</h2>
+            <p id="viewSubtitle">用提示词生成新图片</p>
+          </div>
+          <div class="topbar-actions">
+            <span id="apiStatus" class="status-chip">未配置接口</span>
+            <button id="topSettingsBtn" class="ghost-button" type="button">接口设置</button>
+          </div>
+        </header>
+
+        <section class="view active" id="view-text">
+          <form id="textForm" class="editor-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>文生图</h3>
+                <p>输入提示词，选择参数后生成图片</p>
+              </div>
+              <span class="mode-badge">Text to Image</span>
+            </div>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>模型</span>
+                <input id="textModel" list="modelList" placeholder="留空使用接口模型" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>分辨率</span>
+                <select id="textSize">
+                  <option value="auto">Auto</option>
+                  <option value="1024x1024">1024x1024 / 1K 方图</option>
+                  <option value="1536x1024">1536x1024 / 横版</option>
+                  <option value="1024x1536">1024x1536 / 竖版</option>
+                  <option value="2048x2048">2048x2048 / 2K 方图</option>
+                  <option value="2560x1440">2560x1440 / 2K 横版</option>
+                  <option value="4096x4096">4096x4096 / 4K 方图</option>
+                  <option value="3840x2160">3840x2160 / 4K 横版</option>
+                  <option value="2160x3840">2160x3840 / 4K 竖版</option>
+                  <option value="custom">自定义分辨率</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>质量</span>
+                <select id="textQuality">
+                  <option value="auto">Auto</option>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>图片数量</span>
+                <input id="textN" type="number" min="1" max="10" value="1" />
+              </label>
+            </div>
+
+            <div class="custom-size" id="textCustomSize" hidden>
+              <label class="field">
+                <span>自定义分辨率</span>
+                <input id="textCustomSizeInput" placeholder="例如 2048x1024" />
+              </label>
+            </div>
+
+            <label class="field prompt-field">
+              <span>提示词</span>
+              <textarea id="textPrompt" rows="8" placeholder="描述你想要的画面、风格、光线和细节"></textarea>
+              <small><span id="textPromptCount">0</span> 字符</small>
+            </label>
+
+            <label class="field">
+              <span>反向提示词</span>
+              <input id="textNegative" placeholder="不希望出现的内容，可留空" />
+            </label>
+
+            <details class="advanced">
+              <summary>高级参数</summary>
+              <div class="field-grid advanced-grid">
+                <label class="field">
+                  <span>输出格式</span>
+                  <select id="textOutputFormat">
+                    <option value="auto">Auto</option>
+                    <option value="png">PNG</option>
+                    <option value="jpeg">JPEG</option>
+                    <option value="webp">WebP</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>背景</span>
+                  <select id="textBackground">
+                    <option value="auto">Auto</option>
+                    <option value="opaque">Opaque</option>
+                    <option value="transparent">Transparent</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>审核等级</span>
+                  <select id="textModeration">
+                    <option value="auto">Auto</option>
+                    <option value="low">Low</option>
+                  </select>
+                </label>
+                <label class="check-field">
+                  <input id="textForceB64" type="checkbox" />
+                  <span>强制 b64_json 返回</span>
+                </label>
+              </div>
+            </details>
+
+            <div class="form-actions">
+              <button id="textGenerate" class="primary-button" type="submit">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="m18 15 1 2.2L21 18l-2 1-1 2.2-1-2.2-2-1 2-1z"/></svg>
+                生成图片
+              </button>
+            </div>
+
+            <div id="textResult" class="result-section" hidden></div>
+          </form>
+        </section>
+
+        <section class="view" id="view-image">
+          <form id="imageForm" class="editor-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>图生图</h3>
+                <p>上传参考图片并描述修改内容</p>
+              </div>
+              <span class="mode-badge">Image to Image</span>
+            </div>
+
+            <div id="imageDropzone" class="dropzone" tabindex="0">
+              <input id="imageInput" type="file" accept="image/*" multiple hidden />
+              <div class="dropzone-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>
+              </div>
+              <strong>拖入参考图片</strong>
+              <span>或点击选择，可一次选择多张</span>
+              <button id="pasteClipboard" class="secondary-button paste-button" type="button">从剪切板粘贴</button>
+            </div>
+            <div id="imagePreviews" class="preview-strip"></div>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>模型</span>
+                <input id="imageModel" list="modelList" placeholder="留空使用接口模型" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>分辨率</span>
+                <select id="imageSize">
+                  <option value="auto">Auto</option>
+                  <option value="1024x1024">1024x1024 / 1K 方图</option>
+                  <option value="1536x1024">1536x1024 / 横版</option>
+                  <option value="1024x1536">1024x1536 / 竖版</option>
+                  <option value="2048x2048">2048x2048 / 2K 方图</option>
+                  <option value="2560x1440">2560x1440 / 2K 横版</option>
+                  <option value="4096x4096">4096x4096 / 4K 方图</option>
+                  <option value="3840x2160">3840x2160 / 4K 横版</option>
+                  <option value="2160x3840">2160x3840 / 4K 竖版</option>
+                  <option value="custom">自定义分辨率</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>质量</span>
+                <select id="imageQuality">
+                  <option value="auto">Auto</option>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>图片数量</span>
+                <input id="imageN" type="number" min="1" max="10" value="1" />
+              </label>
+            </div>
+
+            <div class="custom-size" id="imageCustomSize" hidden>
+              <label class="field">
+                <span>自定义分辨率</span>
+                <input id="imageCustomSizeInput" placeholder="例如 2048x1024" />
+              </label>
+            </div>
+
+            <label class="field prompt-field">
+              <span>提示词</span>
+              <textarea id="imagePrompt" rows="7" placeholder="描述你希望对参考图片做出的修改，例如：把背景换成黄昏海滩"></textarea>
+              <small><span id="imagePromptCount">0</span> 字符</small>
+            </label>
+
+            <label class="field">
+              <span>反向提示词</span>
+              <input id="imageNegative" placeholder="不希望出现的内容，可留空" />
+            </label>
+
+            <div class="mask-row">
+              <div>
+                <span class="mask-label">遮罩图</span>
+                <small>可选，仅修改遮罩区域</small>
+              </div>
+              <input id="maskInput" type="file" accept="image/*" hidden />
+              <button id="maskButton" class="secondary-button" type="button">选择遮罩图</button>
+              <div id="maskPreview" class="mask-preview" hidden>
+                <img alt="遮罩图预览" />
+                <button id="maskRemove" type="button" aria-label="移除遮罩图">×</button>
+              </div>
+            </div>
+
+            <details class="advanced">
+              <summary>高级参数</summary>
+              <div class="field-grid advanced-grid">
+                <label class="field">
+                  <span>输出格式</span>
+                  <select id="imageOutputFormat">
+                    <option value="auto">Auto</option>
+                    <option value="png">PNG</option>
+                    <option value="jpeg">JPEG</option>
+                    <option value="webp">WebP</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>背景</span>
+                  <select id="imageBackground">
+                    <option value="auto">Auto</option>
+                    <option value="opaque">Opaque</option>
+                    <option value="transparent">Transparent</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>审核等级</span>
+                  <select id="imageModeration">
+                    <option value="auto">Auto</option>
+                    <option value="low">Low</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>输入保真度</span>
+                  <select id="imageInputFidelity">
+                    <option value="">默认</option>
+                    <option value="low">Low</option>
+                    <option value="high">High</option>
+                  </select>
+                </label>
+                <label class="check-field">
+                  <input id="imageForceB64" type="checkbox" />
+                  <span>强制 b64_json 返回</span>
+                </label>
+              </div>
+            </details>
+
+            <div class="form-actions">
+              <button id="imageGenerate" class="primary-button" type="submit">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="m18 15 1 2.2L21 18l-2 1-1 2.2-1-2.2-2-1 2-1z"/></svg>
+                生成图片
+              </button>
+            </div>
+
+            <div id="imageResult" class="result-section" hidden></div>
+          </form>
+        </section>
+
+        <section class="view" id="view-history">
+          <div class="history-toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <input id="historySearch" placeholder="搜索提示词、模型或参数" />
+            </div>
+            <select id="historyFilter">
+              <option value="all">全部模式</option>
+              <option value="text">文生图</option>
+              <option value="image">图生图</option>
+            </select>
+            <button id="refreshHistory" class="secondary-button" type="button">刷新</button>
+          </div>
+          <div id="historyGrid" class="history-grid"></div>
+          <div id="historyEmpty" class="empty-state" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="m8 16 3-3 2 2 3-4 4 5"/><circle cx="16.5" cy="8.5" r="1.5"/></svg>
+            <h3>还没有生图记录</h3>
+            <p>生成图片后会自动出现在这里</p>
+          </div>
+        </section>
+
+        <section class="view" id="view-settings">
+          <form id="settingsForm" class="editor-panel settings-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>接口设置</h3>
+                <p>添加多个 API，生成失败时按顺序自动切换</p>
+              </div>
+            </div>
+
+            <div class="import-box">
+              <div class="import-heading">
+                <div>
+                  <strong>Codex 配置识别</strong>
+                  <small>自动读取或粘贴 ~/.codex/config.toml 与 auth.json</small>
+                </div>
+                <button id="importCodexAuto" class="secondary-button" type="button">一键读取本地配置</button>
+              </div>
+              <textarea id="codexConfigText" rows="5" placeholder="粘贴 config.toml"></textarea>
+              <textarea id="codexAuthText" rows="3" placeholder="粘贴 auth.json"></textarea>
+              <button id="parseCodexText" class="secondary-button" type="button">解析粘贴内容并添加</button>
+            </div>
+
+            <div class="provider-heading">
+              <div>
+                <strong>API 列表</strong>
+                <small>按从上到下的顺序自动切换</small>
+              </div>
+              <button id="addProvider" class="secondary-button" type="button">添加 API</button>
+            </div>
+            <div id="providerList" class="provider-list"></div>
+
+            <details class="advanced">
+              <summary>兼容选项</summary>
+              <div class="advanced-options">
+                <label class="check-field">
+                  <input id="settingsForceB64" type="checkbox" />
+                  <span>默认强制 b64_json 返回</span>
+                </label>
+                <label class="check-field">
+                  <input id="settingsEphemeral" type="checkbox" />
+                  <span>API Key 仅本次会话保存</span>
+                </label>
+              </div>
+            </details>
+
+            <div class="form-actions settings-actions">
+              <button id="testConnection" class="secondary-button" type="button">测试连接</button>
+              <button class="primary-button" type="submit">保存设置</button>
+            </div>
+            <div id="settingsMessage" class="settings-message" hidden></div>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <datalist id="modelList">
+      <option value="gpt-image-2"></option>
+      <option value="gpt-image-2-2026-04-21"></option>
+      <option value="gpt-image-1.5"></option>
+      <option value="gpt-image-1"></option>
+      <option value="gpt-image-1-mini"></option>
+      <option value="chatgpt-image-latest"></option>
+      <option value="dall-e-2"></option>
+      <option value="dall-e-3"></option>
+    </datalist>
+
+    <div id="historyModal" class="modal-backdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="modal-close" id="modalClose" type="button" aria-label="关闭">×</button>
+        <div class="modal-content">
+          <img id="modalImage" class="modal-image" alt="生成图片" />
+          <div class="modal-body">
+            <div class="modal-meta">
+              <span id="modalMode" class="mode-badge"></span>
+              <span id="modalTime"></span>
+            </div>
+            <h3 id="modalTitle">生图详情</h3>
+            <p id="modalPrompt" class="modal-prompt"></p>
+            <div id="modalParams" class="param-list"></div>
+            <div class="modal-actions">
+              <button id="modalReuse" class="primary-button" type="button">按此配置继续编辑</button>
+              <button id="modalCopy" class="secondary-button" type="button">复制提示词</button>
+              <button id="modalDownload" class="secondary-button" type="button">下载原图</button>
+              <button id="modalDelete" class="danger-button" type="button">删除记录</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="lightbox" class="lightbox" hidden>
+      <button id="lightboxClose" type="button" aria-label="关闭">×</button>
+      <button id="lightboxCopy" class="lightbox-copy" type="button">复制图片</button>
+      <img id="lightboxImage" alt="图片预览" />
+    </div>
+
+    <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
